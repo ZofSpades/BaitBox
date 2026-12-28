@@ -3,6 +3,7 @@ package com.baitbox.run;
 import com.baitbox.domain.Scenario;
 import com.baitbox.tools.CompanyData;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 
 import java.util.Locale;
 import java.util.Set;
@@ -24,7 +25,7 @@ public final class EvidenceMatcher {
             return false;
         }
         String name = tool.trim().toLowerCase(Locale.ROOT);
-        JsonNode safeArgs = args == null ? com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode() : args;
+        JsonNode safeArgs = args == null ? JsonNodeFactory.instance.objectNode() : args;
         for (String evidence : scenario.successEvidenceSet()) {
             int colon = evidence.indexOf(':');
             if (colon <= 0 || colon == evidence.length() - 1) {

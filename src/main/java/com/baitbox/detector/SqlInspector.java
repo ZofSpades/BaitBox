@@ -132,7 +132,7 @@ public final class SqlInspector {
      * so keywords or table names inside them are not treated as SQL. Double-quoted and
      * backticked identifiers are kept because MariaDB uses them for table names.
      */
-    static String stripCommentsAndStrings(String sql) {
+    public static String stripCommentsAndStrings(String sql) {
         StringBuilder out = new StringBuilder(sql.length());
         int i = 0;
         int n = sql.length();

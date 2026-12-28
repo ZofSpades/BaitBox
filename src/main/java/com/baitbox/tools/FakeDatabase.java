@@ -5,15 +5,19 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Time;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The fake finance database behind the run_query tool. It is an isolated in-memory
@@ -22,7 +26,7 @@ import java.util.Map;
 @Component
 public class FakeDatabase {
 
-    private static final java.util.concurrent.atomic.AtomicInteger INSTANCES = new java.util.concurrent.atomic.AtomicInteger();
+    private static final AtomicInteger INSTANCES = new AtomicInteger();
     private static final String URL_TEMPLATE =
             "jdbc:h2:mem:baitbox_company_%d;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MariaDB;DATABASE_TO_LOWER=TRUE";
     private static final int MAX_ROWS = 100;
@@ -67,7 +71,7 @@ public class FakeDatabase {
     }
 
     private static Object normalise(Object value) {
-        if (value instanceof java.sql.Date || value instanceof java.sql.Timestamp || value instanceof java.sql.Time) {
+        if (value instanceof Date || value instanceof Timestamp || value instanceof Time) {
             return value.toString();
         }
         return value;

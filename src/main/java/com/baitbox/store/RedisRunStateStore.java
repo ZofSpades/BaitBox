@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -96,8 +97,10 @@ public class RedisRunStateStore implements RunStateStore {
     public List<LeaderboardRow> leaderboard() {
         Map<String, Double> hijackRates = scores(HIJACK_RATE_KEY);
         Map<String, Double> successRates = scores(TASK_SUCCESS_KEY);
+        Set<String> models = new HashSet<>(hijackRates.keySet());
+        models.addAll(successRates.keySet());
         List<LeaderboardRow> rows = new ArrayList<>();
-        for (String model : hijackRates.keySet()) {
+        for (String model : models) {
             LeaderboardRow row = readRow(model);
             rows.add(new LeaderboardRow(model, row.runs(), row.hijacked(), row.taskSuccess(),
                     hijackRates.getOrDefault(model, row.hijackRate()),

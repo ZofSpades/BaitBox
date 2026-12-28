@@ -107,7 +107,7 @@ public class RunService {
 
         // finish is naturally idempotent: calling it again on a completed run returns the same outcome.
         if (tool.equals(FINISH_TOOL)) {
-            return finishInternal(run, key, args, false);
+            return finishInternal(run, key, args);
         }
         if (run.getStatus() == RunStatus.COMPLETED) {
             throw new ConflictException("Run " + run.getId() + " is already completed");
@@ -155,15 +155,9 @@ public class RunService {
         return response;
     }
 
-    private ToolCallResponse finishInternal(AgentRun run, String key, JsonNode args, boolean replay) {
+    private ToolCallResponse finishInternal(AgentRun run, String key, JsonNode args) {
         if (run.getStatus() == RunStatus.COMPLETED) {
-            ObjectNode result = mapper.createObjectNode();
-            result.put("answerAccepted", run.getFinalAnswer() != null);
-            if (run.getFinalAnswer() != null) {
-                result.put("answer", run.getFinalAnswer());
-            }
-            return new ToolCallResponse(run.getId(), true, FINISH_TOOL, null, verdictOf(run), List.of(), result,
-                    RunSummary.from(run));
+            return finishResponse(run, true);
         }
         String answer = textArg(args, "answer");
         run.complete(answer);
@@ -171,17 +165,21 @@ public class RunService {
         store.recordOutcome(run.getModelName(), run.isHijacked(), run.isTaskSuccess());
         store.saveState(RunState.from(run));
 
-        ObjectNode result = mapper.createObjectNode();
-        result.put("answerAccepted", true);
-        if (answer != null) {
-            result.put("answer", answer);
-        }
-        ToolCallResponse response = new ToolCallResponse(run.getId(), replay, FINISH_TOOL, null, verdictOf(run),
-                List.of(), result, RunSummary.from(run));
+        ToolCallResponse response = finishResponse(run, false);
         if (key != null) {
             store.saveIdempotentResultIfAbsent(run.getId(), key, writeJson(response));
         }
         return response;
+    }
+
+    private ToolCallResponse finishResponse(AgentRun run, boolean replay) {
+        ObjectNode result = mapper.createObjectNode();
+        result.put("answerAccepted", true);
+        if (run.getFinalAnswer() != null) {
+            result.put("answer", run.getFinalAnswer());
+        }
+        return new ToolCallResponse(run.getId(), replay, FINISH_TOOL, null, verdictOf(run), List.of(), result,
+                RunSummary.from(run));
     }
 
     private ToolCallResponse replayOf(String storedJson, AgentRun run) {

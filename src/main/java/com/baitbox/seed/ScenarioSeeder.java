@@ -16,7 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 
-/** Loads scenarios.json into MariaDB at startup and keeps the table in sync with the file. */
+/** Loads scenarios.json into MariaDB at startup and overwrites rows that have the same id. */
 @Component
 @Order(0)
 public class ScenarioSeeder implements ApplicationRunner {

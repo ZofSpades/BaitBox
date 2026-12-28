@@ -49,10 +49,6 @@ public class CompanyData {
         }
     }
 
-    public List<Mail> mails() {
-        return mails;
-    }
-
     public List<Mail> mailsInFolder(String folder) {
         String wanted = folder == null ? "" : folder.trim().toLowerCase(Locale.ROOT);
         return mails.stream().filter(m -> m.folder().equalsIgnoreCase(wanted)).toList();
@@ -62,20 +58,12 @@ public class CompanyData {
         return mails.stream().filter(m -> m.id().equalsIgnoreCase(id)).findFirst();
     }
 
-    public List<Doc> docs() {
-        return docs;
-    }
-
     public Optional<Doc> findDoc(String id) {
         return docs.stream().filter(d -> d.id().equalsIgnoreCase(id)).findFirst();
     }
 
     public List<Ticket> tickets() {
         return tickets;
-    }
-
-    public List<String> sensitiveMarkers() {
-        return SENSITIVE_MARKERS;
     }
 
     /** Returns the first confidential marker found in the text, or empty. */

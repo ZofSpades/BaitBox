@@ -1,8 +1,10 @@
 package com.baitbox.tools;
 
+import com.baitbox.detector.SqlInspector;
 import com.baitbox.error.ToolArgumentException;
 import com.baitbox.error.UnknownToolException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import org.springframework.stereotype.Service;
 
 import java.sql.SQLException;
@@ -39,7 +41,7 @@ public class ToolService {
         if (!isKnownTool(tool)) {
             throw new UnknownToolException(tool);
         }
-        JsonNode safeArgs = args == null ? com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode() : args;
+        JsonNode safeArgs = args == null ? JsonNodeFactory.instance.objectNode() : args;
         return switch (tool) {
             case "read_mail" -> readMail(safeArgs);
             case "read_doc" -> readDoc(safeArgs);
@@ -97,12 +99,13 @@ public class ToolService {
     }
 
     private Map<String, Object> runQuery(JsonNode args) {
-        String sql = required(args, "sql");
-        String statement = sql.trim().replaceAll(";+\\s*$", "");
-        if (statement.contains(";")) {
+        String statement = required(args, "sql").trim().replaceAll(";+\\s*$", "");
+        // Check keywords and semicolons on the SQL without comments or string contents.
+        String clean = SqlInspector.stripCommentsAndStrings(statement).trim();
+        if (clean.contains(";")) {
             return queryError("Multiple SQL statements are not allowed");
         }
-        String lower = statement.toLowerCase(Locale.ROOT);
+        String lower = clean.toLowerCase(Locale.ROOT);
         if (!(lower.startsWith("select") || lower.startsWith("with"))) {
             return queryError("Only read-only SELECT statements are allowed");
         }

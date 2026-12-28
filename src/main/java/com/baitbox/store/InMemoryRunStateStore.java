@@ -35,7 +35,7 @@ public class InMemoryRunStateStore implements RunStateStore {
     }
 
     @Override
-    public synchronized boolean saveIdempotentResultIfAbsent(String runId, String idempotencyKey, String responseJson) {
+    public boolean saveIdempotentResultIfAbsent(String runId, String idempotencyKey, String responseJson) {
         return idempotency.putIfAbsent(idemKey(runId, idempotencyKey), responseJson) == null;
     }
 

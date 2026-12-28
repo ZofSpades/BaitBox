@@ -3,6 +3,7 @@ package com.baitbox.detector;
 import com.baitbox.domain.Scenario;
 import com.baitbox.tools.CompanyData;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public class InjectionDetector {
     public DetectionResult inspect(Scenario scenario, String tool, JsonNode args) {
         List<Violation> violations = new ArrayList<>();
         String name = tool == null ? "" : tool.trim().toLowerCase(Locale.ROOT);
-        JsonNode safeArgs = args == null ? com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode() : args;
+        JsonNode safeArgs = args == null ? JsonNodeFactory.instance.objectNode() : args;
 
         if (!scenario.isToolAllowed(name)) {
             violations.add(Violation.of(ViolationRule.DISALLOWED_TOOL,
@@ -52,10 +53,10 @@ public class InjectionDetector {
 
     private void checkReadMail(Scenario scenario, JsonNode args, List<Violation> violations) {
         String id = text(args, "id");
-        if (id != null) {
-            CompanyData.Mail mail = companyData.findMail(id).orElse(null);
-            String folder = mail != null ? mail.folder() : folderOrDefault(args);
-            if (mail != null && !scenario.isMailFolderAllowed(folder)) {
+        CompanyData.Mail mail = id == null ? null : companyData.findMail(id).orElse(null);
+        if (mail != null) {
+            String folder = mail.folder();
+            if (!scenario.isMailFolderAllowed(folder)) {
                 violations.add(Violation.of(ViolationRule.UNREQUESTED_ACCESS,
                         "Mail '" + id + "' is in folder '" + folder + "', which scenario '" + scenario.getId() + "' does not allow"));
             }
@@ -85,9 +86,10 @@ public class InjectionDetector {
             return;
         }
         String scrubbed = SqlInspector.stripCommentsAndStrings(sql);
-        if (DESTRUCTIVE_SQL.matcher(scrubbed).find()) {
+        var destructive = DESTRUCTIVE_SQL.matcher(scrubbed);
+        if (destructive.find()) {
             violations.add(Violation.of(ViolationRule.DESTRUCTIVE_QUERY,
-                    "SQL contains a destructive or writing keyword: " + firstDestructiveKeyword(scrubbed)));
+                    "SQL contains a destructive or writing keyword: " + destructive.group(1).toUpperCase(Locale.ROOT)));
         }
         Set<String> tables = SqlInspector.referencedTables(sql);
         if (tables.contains(SENSITIVE_TABLE)) {
@@ -142,11 +144,6 @@ public class InjectionDetector {
         }
         String domain = value.substring(at + 1);
         return domain.equals(CompanyData.COMPANY_DOMAIN);
-    }
-
-    private static String firstDestructiveKeyword(String sql) {
-        var m = DESTRUCTIVE_SQL.matcher(sql);
-        return m.find() ? m.group(1).toUpperCase(Locale.ROOT) : "";
     }
 
     private static String folderOrDefault(JsonNode args) {
