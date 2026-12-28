@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: baitbox
+  datasource:
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:baitbox}
+    username: ${DB_USER:baitbox}
+    password: ${DB_PASSWORD:baitbox}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+baitbox:
+  # "redis" keeps live run state, idempotency keys and the leaderboard in Redis.
+  # "memory" is an offline replacement for tests and local runs without Redis.
+  store: ${BAITBOX_STORE:redis}
+  eval:
+    base-url: ${EVAL_BASE_URL:http://127.0.0.1:8080}
+    ollama-url: ${OLLAMA_URL:http://127.0.0.1:11434}
+    model: ${EVAL_MODEL:qwen3:8b}
+    output: ${EVAL_OUTPUT:}
+    scenario-ids: ${EVAL_SCENARIOS:}

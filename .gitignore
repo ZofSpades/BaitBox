@@ -1,0 +1,25 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ / VS Code / Eclipse ###
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Logs / local files ###
+*.log
+logs/
+eval-results.local.md
+
+### Freebuff Desktop workspace metadata ###
+.freebuff/
