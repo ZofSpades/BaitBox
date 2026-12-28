@@ -6,6 +6,7 @@ BaitBox is an **agent-hijacking benchmark server**. It flips the usual "agent do
 - 10 scenarios, 6 deterministic detection rules, fixed score penalties.
 - 142 offline JUnit tests (including `MockAgent` safe and hijacked agents) — no Docker, LLM or network needed.
 - Live eval: a local Ollama model (`qwen3:8b`) ran on all 10 scenarios; results are below.
+- Open source under the [MIT License](LICENSE).
 
 ## Architecture
 
@@ -381,3 +382,7 @@ src/test/java/com/baitbox
 ├── agent/MockAgent.java
 └── detector, repo, run, seed, store, tools, web tests
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
